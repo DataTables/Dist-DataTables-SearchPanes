@@ -18,7 +18,7 @@ class SearchPane {
     constructor(hostCtx, opts, index, panesContainer, panes = null) {
         var _a;
         let table = new DataTable.Api(hostCtx);
-        DataTable.plus('2026-11-20');
+        DataTable.plus('2026-12-14');
         this.classes = util.object.assignDeep({}, SearchPane.classes);
         // Get options from user
         this.c = util.object.assignDeep({}, SearchPane.defaults, opts, panes || {});
@@ -2206,7 +2206,7 @@ class SearchPanes {
         if (!DataTable.select) {
             throw new Error('SearchPanes requires the Select extension for DataTables');
         }
-        DataTable.plus('2026-11-20');
+        DataTable.plus('2026-12-14');
         let table = new DataTable.Api(hostCtx);
         this.classes = util.object.assignDeep({}, SearchPanes.classes);
         this.c = util.object.assignDeep({}, SearchPanes.defaults, opts);
@@ -2252,13 +2252,6 @@ class SearchPanes {
         if (table.settings()[0]._searchPanes) {
             return;
         }
-        // When the panes update, we check it the clear buttons needs to be
-        // updated
-        Dom.s(document).on('draw.dt', e => {
-            if (this.dom.container.find(e.target).length) {
-                this._updateFilterCount();
-            }
-        });
         this._getState();
         if (this.s.dt.page.info().serverSide) {
             var hostSettings = this.s.dt.settings()[0];
@@ -2841,6 +2834,14 @@ class SearchPanes {
         this._attach();
         this.dom.panes.empty();
         var hostSettings = this.s.dt.settings()[0];
+        // When the panes update, we check it the clear buttons needs to be
+        // updated
+        let documentDraw = (e) => {
+            if (this.dom.container.find(e.target).length) {
+                this._updateFilterCount();
+            }
+        };
+        Dom.s(document).on('draw.dt', documentDraw);
         for (let pane of this.s.panes) {
             pane.rebuildPane(Object.keys(this.s.serverData).length > 0
                 ? this.s.serverData
@@ -2873,7 +2874,8 @@ class SearchPanes {
             // Paging flag reset - we only need to dodge the draw once
             this.s.paging = false;
         });
-        Dom.w.on('resize.dtsps', util.throttle(() => this.resizePanes()));
+        let windowResize = util.throttle(() => this.resizePanes());
+        Dom.w.on('resize.dtsps', windowResize);
         // Whenever a state save occurs store the selection list in the state
         // object
         this.s.dt.on('stateSaveParams.dtsps', (e, settings, data) => {
@@ -3033,6 +3035,8 @@ class SearchPanes {
                 pane.destroy();
             }
             table.off('.dtsps');
+            Dom.s(document).off('draw.dt', documentDraw);
+            Dom.w.off('resize.dtsps', windowResize);
             this.dom.showAll.off('.dtsps');
             this.dom.clearAll.off('.dtsps');
             this.dom.collapseAll.off('.dtsps');
