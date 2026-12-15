@@ -630,6 +630,7 @@ interface IClasses {
     clear: string;
     clearAll: string;
     collapseAll: string;
+    collapseGroup: string;
     container: string;
     disabledButton: string;
     emptyMessage: string;
@@ -676,6 +677,7 @@ interface IConfig extends DeepPartial<IDefaults> {
 interface IDOM {
     clearAll: Dom<HTMLElement>;
     collapseAll: Dom<HTMLElement>;
+    collapseGroup: Dom<HTMLElement>;
     container: Dom<HTMLElement>;
     emptyMessage: Dom<HTMLElement>;
     panes: Dom<HTMLElement>;
@@ -736,6 +738,7 @@ declare class SearchPanes {
     static version: string;
     static classes: {
         clear: string;
+        collapseGroup: string;
         clearAll: string;
         collapseAll: string;
         container: string;

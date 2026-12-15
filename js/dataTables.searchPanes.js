@@ -58,7 +58,7 @@ class SearchPane {
     constructor(hostCtx, opts, index, panesContainer, panes = null) {
         var _a;
         let table = new DataTable.Api(hostCtx);
-        DataTable.plus('2026-12-14');
+        DataTable.plus('2026-12-15');
         this.classes = util.object.assignDeep({}, SearchPane.classes);
         // Get options from user
         this.c = util.object.assignDeep({}, SearchPane.defaults, opts, panes || {});
@@ -2246,7 +2246,7 @@ class SearchPanes {
         if (!DataTable.select) {
             throw new Error('SearchPanes requires the Select extension for DataTables');
         }
-        DataTable.plus('2026-12-14');
+        DataTable.plus('2026-12-15');
         let table = new DataTable.Api(hostCtx);
         this.classes = util.object.assignDeep({}, SearchPanes.classes);
         this.c = util.object.assignDeep({}, SearchPanes.defaults, opts);
@@ -2259,6 +2259,7 @@ class SearchPanes {
             collapseAll: Dom.c('button')
                 .classAdd(this.classes.collapseAll)
                 .html(table.i18n('searchPanes.collapseMessage', this.c.i18n.collapseMessage)),
+            collapseGroup: Dom.c('div').classAdd(this.classes.collapseGroup),
             container: Dom.c('div')
                 .classAdd(this.classes.panes)
                 .html(table.i18n('searchPanes.loadMessage', this.c.i18n.loadMessage)),
@@ -2590,17 +2591,18 @@ class SearchPanes {
         this.dom.titleRow
             .classRemove(this.classes.hide)
             .detach()
-            .append(this.dom.title);
+            .append(this.dom.title)
+            .append(this.dom.collapseGroup);
         // If the clear button is permitted attach it
         if (this.c.clear) {
             this.dom.clearAll
-                .appendTo(this.dom.titleRow)
+                .appendTo(this.dom.collapseGroup)
                 .off('click.dtsps')
                 .on('click.dtsps', () => this.clearSelections());
         }
         if (this.c.collapse) {
-            this.dom.showAll.appendTo(this.dom.titleRow);
-            this.dom.collapseAll.appendTo(this.dom.titleRow);
+            this.dom.showAll.appendTo(this.dom.collapseGroup);
+            this.dom.collapseAll.appendTo(this.dom.collapseGroup);
             this._setCollapseListener();
         }
         // Attach the container for each individual pane to the overall
@@ -3136,6 +3138,7 @@ class SearchPanes {
 SearchPanes.version = SearchPane.version;
 SearchPanes.classes = {
     clear: 'dtsp-clear',
+    collapseGroup: '',
     clearAll: 'dtsp-clearAll',
     collapseAll: 'dtsp-collapseAll',
     container: 'dtsp-searchPanes',
