@@ -18,7 +18,7 @@ class SearchPane {
     constructor(hostCtx, opts, index, panesContainer, panes = null) {
         var _a;
         let table = new DataTable.Api(hostCtx);
-        DataTable.plus('2026-12-15');
+        DataTable.plus('2026-12-18');
         this.classes = util.object.assignDeep({}, SearchPane.classes);
         // Get options from user
         this.c = util.object.assignDeep({}, SearchPane.defaults, opts, panes || {});
@@ -825,6 +825,7 @@ class SearchPane {
         let haveScroller = DataTable.Scroller;
         let langOpts = this.s.dt.settings()[0].language;
         langOpts.url = '';
+        langOpts.ajax = '';
         return {
             data: [],
             columnDefs: [
@@ -1216,7 +1217,7 @@ class SearchPane {
             cloned[key] = null;
         });
         layout = { layout: cloned };
-        this.s.dtPane = new DataTable(this.dom.dtP[0], util.object.assignDeep(this._getPaneConfig(), this.c.dtOpts, this.s.colOpts ? this.s.colOpts.dtOpts : {}, this.s.colOpts.options || !this.s.colExists
+        let tableOptions = util.object.assignDeep(this._getPaneConfig(), this.c.dtOpts, this.s.colOpts ? this.s.colOpts.dtOpts : {}, this.s.colOpts.options || !this.s.colExists
             ? {
                 createdRow(row, data) {
                     Dom.s(row).classAdd(data.className);
@@ -1225,7 +1226,8 @@ class SearchPane {
             : undefined, this.s.customPaneSettings !== null &&
             this.s.customPaneSettings.dtOpts
             ? this.s.customPaneSettings.dtOpts
-            : {}, layout));
+            : {}, layout);
+        this.s.dtPane = new DataTable(this.dom.dtP[0], tableOptions);
         this.dom.dtP.classAdd(this.classes.table);
         // Getting column titles is a little messy
         let headerText = 'Custom Pane';
@@ -2206,7 +2208,7 @@ class SearchPanes {
         if (!DataTable.select) {
             throw new Error('SearchPanes requires the Select extension for DataTables');
         }
-        DataTable.plus('2026-12-15');
+        DataTable.plus('2026-12-18');
         let table = new DataTable.Api(hostCtx);
         this.classes = util.object.assignDeep({}, SearchPanes.classes);
         this.c = util.object.assignDeep({}, SearchPanes.defaults, opts);
